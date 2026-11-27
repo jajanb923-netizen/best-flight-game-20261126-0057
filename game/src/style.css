@@ -1,0 +1,141 @@
+/* Nusa Wings — Island Hopper HUD + menus. Lit, glassy instrument panels. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0a1a2a; }
+body { font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+#app, #app canvas { position: fixed; inset: 0; display: block; }
+#flash {
+  position: fixed; inset: 0; background: #ff5a1a; opacity: 0;
+  pointer-events: none; transition: opacity 0.5s; z-index: 40;
+}
+.hidden { display: none !important; }
+
+/* ---------- HUD panels ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+.panel {
+  position: absolute;
+  background: rgba(6, 20, 38, 0.62);
+  border: 1px solid rgba(140, 210, 255, 0.45);
+  border-radius: 10px;
+  padding: 10px 14px;
+  backdrop-filter: blur(3px);
+  box-shadow: 0 0 18px rgba(80, 180, 255, 0.25), inset 0 0 24px rgba(80, 180, 255, 0.08);
+}
+.tl { top: 14px; left: 14px; min-width: 190px; }
+.tr { top: 14px; right: 14px; min-width: 190px; text-align: right; }
+.tc { top: 14px; left: 50%; transform: translateX(-50%); text-align: center; padding: 6px 10px; }
+.bc { bottom: 14px; left: 50%; transform: translateX(-50%); text-align: center; min-width: 170px; }
+.bl { bottom: 14px; left: 14px; min-width: 210px; }
+.br { bottom: 14px; right: 14px; min-width: 190px; }
+.label {
+  font-size: 11px; letter-spacing: 2px; color: #9fd4ff;
+  font-weight: 700; margin-top: 4px;
+}
+.label span { color: #fff; letter-spacing: 0; }
+.big { font-size: 34px; font-weight: 800; line-height: 1.05; color: #fff;
+  text-shadow: 0 0 12px rgba(120, 200, 255, 0.8); }
+.unit { font-size: 14px; font-weight: 600; color: #9fd4ff; }
+.score { font-size: 30px; font-weight: 800; color: #ffd23e;
+  text-shadow: 0 0 14px rgba(255, 210, 62, 0.7); }
+.bar {
+  height: 12px; background: rgba(255, 255, 255, 0.14); border-radius: 6px;
+  overflow: hidden; margin: 4px 0 6px; border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.fill { height: 100%; border-radius: 6px; transition: width 0.15s linear; }
+.fill.thr { background: linear-gradient(90deg, #2fae6a, #7be495); width: 0%; }
+.fill.fuel { background: linear-gradient(90deg, #2fae6a, #7be495); width: 100%; }
+.fill.fuel.low { background: linear-gradient(90deg, #e8a13a, #ffd23e); }
+.fill.dmg { background: linear-gradient(90deg, #c94f3d, #ff7f5a); width: 0%; }
+.fill.dmg.high { background: linear-gradient(90deg, #a02020, #ff2a2a); }
+.flaps { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #8fa8b8; margin-top: 2px; }
+.flaps.on { color: #ffd23e; text-shadow: 0 0 10px rgba(255, 210, 62, 0.8); }
+#vsiVal.up { color: #7be495; }
+#vsiVal.down { color: #ff9a7a; }
+#compass { display: block; border-radius: 6px; }
+#ringNav { margin-top: 4px; font-size: 15px; font-weight: 800; color: #ffd23e;
+  text-shadow: 0 0 10px rgba(255, 210, 62, 0.8); letter-spacing: 1px; }
+#ringArrow { display: inline-block; font-size: 20px; margin-right: 8px; transition: transform 0.1s linear; }
+#checklist { list-style: none; margin-top: 4px; }
+#checklist li { font-size: 14px; font-weight: 600; color: #b8c8d8; padding: 2px 0; }
+#checklist li.done { color: #7be495; }
+#checklist .tick { display: inline-block; width: 18px; color: #ffd23e; }
+#checklist li.done .tick { color: #7be495; }
+
+#horizon {
+  position: absolute; bottom: 14px; left: 238px;
+  border-radius: 50%;
+  box-shadow: 0 0 22px rgba(80, 180, 255, 0.45), inset 0 0 12px rgba(0, 0, 0, 0.5);
+  background: rgba(6, 20, 38, 0.55);
+}
+#banner {
+  position: absolute; top: 22%; left: 50%; transform: translateX(-50%);
+  font-size: 26px; font-weight: 800; color: #ffd23e; letter-spacing: 1px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8), 0 0 22px rgba(255, 210, 62, 0.6);
+  background: rgba(6, 20, 38, 0.55); border: 1px solid rgba(255, 210, 62, 0.5);
+  padding: 10px 26px; border-radius: 12px; white-space: nowrap;
+}
+#warnLine {
+  position: absolute; top: 31%; left: 50%; transform: translateX(-50%);
+  font-size: 18px; font-weight: 800; color: #ff5a3c; letter-spacing: 1px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+#helpLine {
+  position: absolute; bottom: 2px; left: 14px;
+  font-size: 11px; color: rgba(255, 255, 255, 0.75); letter-spacing: 0.5px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); white-space: nowrap;
+}
+#buttons {
+  position: absolute; bottom: 96px; right: 14px; display: flex;
+  flex-direction: column; gap: 6px; pointer-events: auto;
+}
+#buttons button {
+  font: 700 12px "Segoe UI", sans-serif; letter-spacing: 1px; color: #dff2ff;
+  background: rgba(6, 20, 38, 0.7); border: 1px solid rgba(140, 210, 255, 0.5);
+  border-radius: 8px; padding: 8px 12px; cursor: pointer;
+  box-shadow: 0 0 12px rgba(80, 180, 255, 0.25);
+}
+#buttons button:hover { background: rgba(30, 80, 130, 0.85); }
+#buttons button:active { background: rgba(80, 160, 220, 0.9); }
+
+/* ---------- Full-screen menus ---------- */
+.screen {
+  position: fixed; inset: 0; z-index: 20; display: flex;
+  align-items: center; justify-content: center;
+  background: linear-gradient(180deg, rgba(4, 16, 30, 0.55), rgba(4, 16, 30, 0.78));
+}
+.card {
+  width: min(620px, 92vw); max-height: 92vh; overflow-y: auto;
+  background: rgba(6, 22, 40, 0.88); border: 1px solid rgba(140, 210, 255, 0.5);
+  border-radius: 16px; padding: 28px 34px;
+  box-shadow: 0 0 40px rgba(80, 180, 255, 0.35), inset 0 0 40px rgba(80, 180, 255, 0.06);
+  text-align: center;
+}
+.card.small { width: min(420px, 92vw); }
+.card h1 {
+  font-size: 46px; letter-spacing: 6px; color: #ffd23e;
+  text-shadow: 0 0 24px rgba(255, 210, 62, 0.55); margin-bottom: 2px;
+}
+.card h2 { font-size: 17px; font-weight: 600; color: #9fd4ff; margin-bottom: 14px; }
+.brief { font-size: 15px; line-height: 1.5; color: #e8f2fa; margin: 10px 0; text-align: left; }
+.brief.small { font-size: 13px; color: #b8c8d8; }
+ol.brief { padding-left: 22px; }
+ol.brief li { margin: 4px 0; }
+table.controls { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+table.controls td { padding: 5px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); text-align: left; }
+table.controls td:nth-child(odd) { color: #ffd23e; font-weight: 700; white-space: nowrap; }
+.cta {
+  display: inline-block; margin-top: 14px; font: 800 18px "Segoe UI", sans-serif;
+  letter-spacing: 2px; color: #10202f; background: linear-gradient(180deg, #ffd23e, #ff9f1a);
+  border: none; border-radius: 12px; padding: 14px 34px; cursor: pointer;
+  box-shadow: 0 0 24px rgba(255, 180, 40, 0.6);
+}
+.cta:hover { filter: brightness(1.1); }
+.cta.ghost { background: transparent; color: #9fd4ff; border: 1px solid rgba(140, 210, 255, 0.5); box-shadow: none; margin-left: 8px; }
+.hint { font-size: 12px; color: #8fa8b8; margin-top: 12px; }
+#endRows { margin: 16px 0 6px; text-align: left; }
+#endRows .row {
+  display: flex; justify-content: space-between; padding: 7px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12); font-size: 15px;
+}
+#endRows .row b { color: #ffd23e; }
+.total { font-size: 22px; font-weight: 800; margin: 14px 0 4px; letter-spacing: 2px; }
+.total span { color: #ffd23e; font-size: 30px; text-shadow: 0 0 16px rgba(255, 210, 62, 0.6); }

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nusa Wings — Island Hopper</title>
+<link rel="stylesheet" href="src/style.css">
+<script src="vendor/three.min.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<div id="flash"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div class="panel tl">
+    <div class="label">AIRSPEED</div>
+    <div class="big"><span id="speedVal">0</span><span class="unit"> kt</span></div>
+    <div class="label">THROTTLE <span id="throttleVal">0%</span></div>
+    <div class="bar"><div id="throttleFill" class="fill thr"></div></div>
+    <div id="flapsState" class="flaps">FLAPS UP</div>
+  </div>
+
+  <div class="panel tc">
+    <canvas id="compass" width="280" height="58"></canvas>
+    <div id="ringNav"><span id="ringArrow">➤</span><span id="ringDist">RING 1 · —</span></div>
+  </div>
+
+  <div class="panel tr">
+    <div class="label">ALTITUDE</div>
+    <div class="big"><span id="altVal">0</span><span class="unit"> ft</span></div>
+    <div class="label">VERT SPEED <span id="vsiVal">+0</span> ft/min</div>
+    <div class="label">CAMERA <span id="camVal">CHASE</span></div>
+  </div>
+
+  <div class="panel bc">
+    <div class="score"><span id="scoreVal">0</span><span class="unit"> PTS</span></div>
+    <div class="label">TIME <span id="timerVal">00:00</span></div>
+  </div>
+
+  <div class="panel bl">
+    <div class="label">FUEL <span id="fuelText">100%</span></div>
+    <div class="bar"><div id="fuelFill" class="fill fuel"></div></div>
+    <div class="label">DAMAGE <span id="dmgText">0%</span></div>
+    <div class="bar"><div id="dmgFill" class="fill dmg"></div></div>
+  </div>
+
+  <div class="panel br">
+    <div class="label">MISSION</div>
+    <ul id="checklist"></ul>
+  </div>
+
+  <canvas id="horizon" width="140" height="140"></canvas>
+  <div id="banner" class="hidden"></div>
+  <div id="warnLine" class="hidden"></div>
+  <div id="helpLine">W/S throttle · ↑/↓ pitch · A/D bank · Shift flaps · C camera · P pause · R restart · drag to steer</div>
+
+  <div id="buttons">
+    <button id="btnThrottleDown" title="Throttle down">− THR</button>
+    <button id="btnThrottleUp" title="Throttle up">+ THR</button>
+    <button id="btnFlaps" title="Toggle flaps">FLAPS</button>
+    <button id="btnCamera" title="Cycle camera">CAM</button>
+    <button id="btnMute" title="Mute">🔊 Sound</button>
+  </div>
+</div>
+
+<!-- ============ TITLE / BRIEFING MENU ============ -->
+<div id="menu" class="screen">
+  <div class="card">
+    <h1>NUSA WINGS</h1>
+    <h2>✈ Island Hopper — Pulau Nusa, Indonesia</h2>
+    <p class="brief">You are flying <b>NUSA-01</b>, a bush floatplane over a tropical
+    archipelago. One sortie, three jobs:</p>
+    <ol class="brief">
+      <li><b>Take off</b> from runway 09 on Pulau Nusa.</li>
+      <li>Fly through <b>5 golden rings</b> in order — follow the arrow and distance.</li>
+      <li><b>Land back on runway 09</b> — gentle, slow, wings level — for the landing score.</li>
+    </ol>
+    <p class="brief small">Fuel burns with throttle. Hard landings, hills and rough
+    ditching damage the airframe. Empty fuel or 100% damage ends the sortie.
+    Score = rings + landing quality + time bonus.</p>
+    <table class="controls">
+      <tr><td>W / S</td><td>Throttle up / down</td><td>↑ / ↓ or I / K</td><td>Pitch</td></tr>
+      <tr><td>A / D or ← / →</td><td>Bank / turn</td><td>Shift</td><td>Flaps (landing)</td></tr>
+      <tr><td>C</td><td>Camera (chase / cockpit / high)</td><td>M</td><td>Mute</td></tr>
+      <tr><td>P</td><td>Pause</td><td>R</td><td>Restart sortie</td></tr>
+      <tr><td>Mouse drag</td><td>Steer gently</td><td>Buttons</td><td>Throttle / flaps / camera</td></tr>
+    </table>
+    <button id="btnStart" class="cta">▶ START SORTIE</button>
+    <p class="hint">Stall below ~55 kt — keep the speed up and the nose honest.</p>
+  </div>
+</div>
+
+<!-- ============ PAUSE ============ -->
+<div id="pauseMenu" class="screen hidden">
+  <div class="card small">
+    <h1>PAUSED</h1>
+    <p class="brief">Take a breath, pilot. The islands will wait.</p>
+    <button id="btnResume" class="cta">▶ RESUME</button>
+    <button id="btnRestart" class="cta ghost">↻ RESTART SORTIE</button>
+  </div>
+</div>
+
+<!-- ============ END SCREEN ============ -->
+<div id="endScreen" class="screen hidden">
+  <div class="card">
+    <h1 id="endTitle">LANDED</h1>
+    <p id="endReason" class="brief"></p>
+    <div id="endRows"></div>
+    <div class="total">TOTAL SCORE <span id="endScore">0</span></div>
+    <button id="btnRestart2" class="cta">↻ FLY AGAIN (R)</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
